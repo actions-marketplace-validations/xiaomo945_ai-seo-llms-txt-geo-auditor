@@ -206,11 +206,13 @@ function activate(context) {
 
   function updateStatusBar() {
     if (latestLive) {
-      statusBar.text = `$(pulse) GEO: ${latestLive.score}/100 (${latestLive.grade})`;
+      const fixSuffix = latestLive.score < 80 ? ', Fix' : '';
+      statusBar.text = `${latestLive.score < 80 ? '$(warning)' : '$(pulse)'} GEO: ${latestLive.score}/100 (${latestLive.grade}${fixSuffix})`;
       return;
     }
     if (latestLocal) {
-      statusBar.text = `$(pulse) GEO: ${latestLocal.score}/100 (${latestLocal.grade})`;
+      const fixSuffix = latestLocal.score < 75 ? ', Fix' : '';
+      statusBar.text = `${latestLocal.score < 75 ? '$(warning)' : '$(pulse)'} GEO: ${latestLocal.score}/100 (${latestLocal.grade}${fixSuffix})`;
       return;
     }
     statusBar.text = '$(pulse) GEO: Scan Ready';
@@ -239,11 +241,15 @@ function activate(context) {
 
   async function runLocalScan(silent = false) {
     const folders = vscode.workspace.workspaceFolders;
-    if (!folders || folders.length === 0) {
-      if (!silent) vscode.window.showInformationMessage('Open a web/SaaS project folder to run the local GEO audit.');
+    const activeDoc = vscode.window.activeTextEditor?.document;
+    const targetDir =
+      (folders && folders.length > 0 && folders[0].uri.fsPath) ||
+      (activeDoc && activeDoc.uri.scheme === 'file' ? path.dirname(activeDoc.uri.fsPath) : '');
+    if (!targetDir) {
+      if (!silent) vscode.window.showInformationMessage('Open a web/SaaS project folder or llms.txt/index.html file to run the local GEO audit.');
       return null;
     }
-    const audit = scanDirectoryForGeoFiles(folders[0].uri.fsPath);
+    const audit = scanDirectoryForGeoFiles(targetDir);
     latestLocal = audit;
     publishDiagnostics(diagnostics, audit);
     treeProvider.refresh(latestLocal, latestLive);
@@ -251,19 +257,65 @@ function activate(context) {
 
     if (!silent) {
       await maybePromptReview();
-      if (audit.score < 75) {
-        const pick = await vscode.window.showWarningMessage(
-          `Local GEO Score: ${audit.score}/100 (Grade ${audit.grade}). Found ${audit.findings.length} gap(s) hurting AI search citations.`,
-          'Generate llms.txt',
-          'Live AI Crawl Audit',
-          'Get Indexed in /llms-full.txt ($49 Fast-Track)',
+      if (audit.score < 75 || audit.findings.length > 0) {
+        const pick = await vscode.window.showQuickPick(
+          [
+            {
+              label: '$(eye) Preview Local GEO Fix Checklist & Starter llms.txt (.md)',
+              description: `Score ${audit.score}/100 (${audit.grade}) - ${audit.findings.length} gap(s) found`,
+              action: 'preview',
+            },
+            {
+              label: '$(wrench) Generate Starter llms.txt in Project (Free)',
+              description: 'Writes compliant /llms.txt for ChatGPT, Perplexity & Claude crawlers',
+              action: 'generate',
+            },
+            {
+              label: '$(pulse) Run Live AI Crawl Audit via api.useaitools.me (Free)',
+              description: 'Verify live HTTP crawlability, robots.txt & JSON-LD @graph',
+              action: 'live',
+            },
+            {
+              label: '$(rocket) Fast-Track 48h Review + Custom llms.txt Pack ($49)',
+              description: 'Skip queue + custom llms.txt & Schema pack on UseAITools.me',
+              url: SUBMIT_FAST49_URL,
+            },
+            {
+              label: '$(star-full) Featured Launch Spotlight ($199 / 30d)',
+              description: 'Homepage spotlight + #1 category placement',
+              url: SUBMIT_FEATURED199_URL,
+            },
+          ],
+          { placeHolder: `Local GEO Score ${audit.score}/100 (${audit.grade}) - Choose remediation or launch action` },
         );
-        if (pick === 'Generate llms.txt') {
-          vscode.commands.executeCommand('aiSeoGeoAuditor.generateLlmsStarter');
-        } else if (pick === 'Live AI Crawl Audit') {
-          vscode.commands.executeCommand('aiSeoGeoAuditor.runLiveAudit');
-        } else if (pick === 'Get Indexed in /llms-full.txt ($49 Fast-Track)') {
-          vscode.env.openExternal(vscode.Uri.parse(SUBMIT_FAST49_URL));
+        if (!pick) return audit;
+        if (pick.action === 'preview') {
+          const gapLines = (audit.findings || []).slice(0, 12).map((f) => `- **[${f.severity || 'WARN'}]** ${f.file || 'project'}: ${f.message || f.detail || f.rule || 'GEO gap'}`);
+          const previewMd = [
+            `# UseAITools Local GEO Audit (${audit.score}/100, Grade ${audit.grade})`,
+            '',
+            '## Detected Gaps',
+            ...(gapLines.length > 0 ? gapLines : ['- Missing starter `/llms.txt` or structured JSON-LD `@graph`.']),
+            '',
+            '## Starter `llms.txt` Remediation Snippet',
+            '```markdown',
+            buildStarterLlmsTxt({
+              projectName: path.basename(targetDir),
+              origin: audit.guessedDomain ? `https://${audit.guessedDomain}` : 'https://yourproduct.com',
+              summary: 'Add a concise 1-sentence AI summary and canonical pricing/docs endpoints.',
+            }).trim(),
+            '```',
+            '',
+            `- Fast-Track Directory Review + Custom GEO Pack ($49): ${SUBMIT_FAST49_URL}`,
+          ].join('\n');
+          const doc = await vscode.workspace.openTextDocument({ language: 'markdown', content: previewMd });
+          await vscode.window.showTextDocument(doc, vscode.ViewColumn.Beside);
+        } else if (pick.action === 'generate') {
+          await vscode.commands.executeCommand('aiSeoGeoAuditor.generateLlmsStarter');
+        } else if (pick.action === 'live') {
+          await vscode.commands.executeCommand('aiSeoGeoAuditor.runLiveAudit');
+        } else if (pick.url) {
+          vscode.env.openExternal(vscode.Uri.parse(pick.url));
         }
       } else {
         const pick = await vscode.window.showInformationMessage(
@@ -416,6 +468,19 @@ function activate(context) {
       vscode.env.openExternal(vscode.Uri.parse(LEADERBOARD_URL));
     }),
 
+    vscode.workspace.onDidOpenTextDocument((doc) => {
+      const base = path.basename(doc.fileName).toLowerCase();
+      if (['llms.txt', 'llms-full.txt', 'robots.txt', 'index.html', 'layout.tsx', 'index.astro'].includes(base)) {
+        runLocalScan(true);
+      }
+    }),
+    vscode.window.onDidChangeActiveTextEditor((ed) => {
+      if (!ed?.document) return;
+      const base = path.basename(ed.document.fileName).toLowerCase();
+      if (['llms.txt', 'llms-full.txt', 'robots.txt', 'index.html', 'layout.tsx', 'index.astro'].includes(base)) {
+        runLocalScan(true);
+      }
+    }),
     vscode.workspace.onDidSaveTextDocument((doc) => {
       const base = path.basename(doc.fileName).toLowerCase();
       if (['llms.txt', 'llms-full.txt', 'robots.txt', 'index.html', 'layout.tsx', 'index.astro'].includes(base)) {

@@ -1,8 +1,8 @@
 {
   "name": "ai-seo-llms-txt-geo-auditor",
   "displayName": "AI SEO, llms.txt & GEO Auditor (UseAITools)",
-  "description": "Free IDE auditor for Cursor, Windsurf & VS Code: scores llms.txt, llms-full.txt, JSON-LD @graph, AI crawler robots.txt rules, and generates live UseAITools.me GEO verification badges.",
-  "version": "1.0.3",
+  "description": "Free IDE auditor for llms.txt, llms-full.txt, JSON-LD @graph & AI crawler robots.txt rules, with live UseAITools.me GEO verification badges.",
+  "version": "1.0.4",
   "publisher": "flyinghippo",
   "license": "MIT",
   "repository": {
@@ -25,14 +25,10 @@
     "ai-seo",
     "json-ld",
     "schema-org",
-    "cursor",
-    "windsurf",
     "perplexity",
     "chatgpt-seo",
     "robots-txt",
-    "seo-audit",
-    "ai-search",
-    "useaitools"
+    "ai-search"
   ],
   "activationEvents": [
     "onCommand:aiSeoGeoAuditor.scanWorkspace",
@@ -42,6 +38,11 @@
     "onCommand:aiSeoGeoAuditor.openSubmitFast49",
     "onCommand:aiSeoGeoAuditor.openLeaderboard",
     "onView:aiSeoGeoAuditorView",
+    "onLanguage:plaintext",
+    "onLanguage:html",
+    "onLanguage:markdown",
+    "onLanguage:typescriptreact",
+    "onLanguage:javascriptreact",
     "workspaceContains:**/llms.txt",
     "workspaceContains:**/robots.txt",
     "workspaceContains:**/package.json",

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.4 - 2026-12-26
+- Added lazy `onLanguage` triggers (`plaintext`, `html`, `markdown`, `typescriptreact`, `javascriptreact`), standalone active-file directory fallback on `onDidOpenTextDocument` / `onDidChangeActiveTextEditor`, and a StatusBar interactive QuickPick with local Markdown remediation & starter `llms.txt` preview (zero load popups).
+
 ## 1.0.3 - 2026-12-26
 - Synced rebased `a93d7b9` 2027 Q1 AI Startup GEO Readiness Benchmark links with `1.0.2` silent workspace auto-activation & UTM upgrades for Open VSX + VS Marketplace parity.
 
