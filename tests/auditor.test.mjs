@@ -1,0 +1,135 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import auditor from '../src/auditor.js';
+
+const {
+  SUBMIT_FAST49_URL,
+  auditHtmlOrSchemaContent,
+  auditLlmsFullContent,
+  auditLlmsTxtContent,
+  auditRobotsTxtContent,
+  auditWorkspaceFiles,
+  buildStarterLlmsTxt,
+  fetchBadgeEmbedSnippets,
+  runLiveApiGeoAudit,
+  sanitizeDomain,
+} = auditor;
+
+test('sanitizeDomain normalizes public domains and blocks localhost/private IPs', () => {
+  assert.equal(sanitizeDomain('https://Acme.AI/pricing'), 'acme.ai');
+  assert.equal(sanitizeDomain('http://localhost:3000'), '');
+  assert.equal(sanitizeDomain('127.0.0.1'), '');
+  assert.equal(sanitizeDomain('192.168.1.5'), '');
+});
+
+test('auditLlmsTxtContent and buildStarterLlmsTxt achieve >= 90% on starter template', () => {
+  const starter = buildStarterLlmsTxt({
+    projectName: 'Acme AI',
+    origin: 'https://acme.ai',
+    summary: 'Acme AI automates enterprise invoice compliance with transparent pricing.',
+  });
+  const res = auditLlmsTxtContent(starter, 'llms.txt');
+  assert.equal(res.score, 30);
+  assert.equal(res.hasH1, true);
+  assert.equal(res.linkCount, 4);
+
+  const soft404 = auditLlmsTxtContent('<!DOCTYPE html><html><body>404</body></html>', 'llms.txt');
+  assert.equal(soft404.score, 0);
+  assert.equal(soft404.findings[0].code, 'LLMS_TXT_HTML_SOFT404');
+});
+
+test('auditRobotsTxtContent catches Disallow: / blockers on AI crawlers', () => {
+  const blocked = auditRobotsTxtContent('User-agent: GPTBot\nDisallow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n', 'robots.txt');
+  assert.equal(blocked.score, 0);
+  assert.deepEqual(blocked.blockedCrawlers, ['GPTBot']);
+  assert.equal(blocked.findings[0].code, 'AI_BOT_BLOCKED');
+
+  const clean = auditRobotsTxtContent(
+    'User-agent: GPTBot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n',
+    'robots.txt',
+  );
+  assert.equal(clean.score, 10);
+});
+
+test('auditHtmlOrSchemaContent scores JSON-LD @graph + explicit SSR pricing', () => {
+  const html = `<!doctype html><html><head>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Acme","offers":{"@type":"Offer","price":"49"}}]}</script>
+  </head><body><h1>Acme</h1><p>Starter $49/mo · Pro $199/mo</p></body></html>`;
+  const res = auditHtmlOrSchemaContent(html, 'index.html');
+  assert.equal(res.schemaScore, 25);
+  assert.equal(res.pricingScore, 15);
+  assert.equal(res.findings.length, 0);
+});
+
+test('auditWorkspaceFiles aggregates 100/100 score and guesses domain from package.json', () => {
+  const files = new Map();
+  files.set('package.json', JSON.stringify({ name: 'acme', homepage: 'https://acme.ai' }));
+  files.set(
+    'llms.txt',
+    buildStarterLlmsTxt({
+      projectName: 'Acme AI',
+      origin: 'https://acme.ai',
+      summary: 'Acme AI delivers deterministic B2B workflow automation for finance teams.',
+    }),
+  );
+  files.set('llms-full.txt', '# Acme AI Full Docs\n' + 'Detailed architecture and pricing benchmarks. '.repeat(8));
+  files.set('robots.txt', 'User-agent: GPTBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n');
+  files.set(
+    'index.html',
+    '<html><script type="application/ld+json">{"@graph":[{"@type":"SoftwareApplication"}]}</script><body><p>$49/mo Pro</p></body></html>',
+  );
+
+  const res = auditWorkspaceFiles(files);
+  assert.equal(res.score, 100);
+  assert.equal(res.grade, 'A');
+  assert.equal(res.guessedDomain, 'acme.ai');
+  assert.equal(auditLlmsFullContent(files.get('llms-full.txt')).score, 20);
+});
+
+test('runLiveApiGeoAudit and fetchBadgeEmbedSnippets integrate api.useaitools.me with offline fallback', async () => {
+  const mockFetch = async (url) => {
+    if (String(url).includes('/v1/public/geo-quick-check')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ ok: true, domain: 'acme.ai', score: 62, grade: 'C' }),
+      };
+    }
+    throw new Error('network offline');
+  };
+
+  const live = await runLiveApiGeoAudit('https://acme.ai', mockFetch);
+  assert.equal(live.score, 62);
+  assert.equal(live.grade, 'C');
+
+  const embed = await fetchBadgeEmbedSnippets({ domain: 'acme.ai', theme: 'dark', style: 'pill' }, mockFetch);
+  assert.match(embed.snippets.markdown, /https:\/\/api\.useaitools\.me\/v1\/badge\/geo\/acme\.ai\.svg/);
+  assert.match(embed.snippets.html, /https:\/\/useaitools\.me\/audit\/\?d=acme\.ai/);
+  assert.equal(
+    SUBMIT_FAST49_URL,
+    'https://useaitools.me/submit/?tier=fast49&utm_source=openvsx&utm_medium=ide_ext&utm_campaign=geo_auditor',
+  );
+});
+
+test('strict Track A compliance across package and source files', () => {
+  const root = path.resolve(import.meta.dirname, '..');
+  const banned = [
+    new RegExp(['tryouraitools', 'com'].join('\\.'), 'i'),
+    new RegExp(['creem', 'io'].join('\\.'), 'i'),
+    new RegExp(['workers', 'dev'].join('\\.'), 'i'),
+    new RegExp(['gmail', 'com'].join('\\.'), 'i'),
+    new RegExp(['per', 'manent'].join('') + '|' + ['life', 'time'].join('') + '|' + ['for', 'ever'].join('') + '|' + ['per', 'petual'].join(''), 'i'),
+    new RegExp(['u', 'sdt'].join('') + '|' + ['trc', '20'].join('') + '|' + ['erc', '20'].join(''), 'i'),
+    /\u2014/,
+  ];
+
+  const files = ['package.json', 'README.md', 'CHANGELOG.md', 'src/auditor.js', 'src/extension.js', 'tests/auditor.test.mjs'];
+  for (const rel of files) {
+    const content = fs.readFileSync(path.join(root, rel), 'utf8');
+    for (const rx of banned) {
+      assert.equal(rx.test(content), false, `Compliance violation (${rx}) in ${rel}`);
+    }
+  }
+});

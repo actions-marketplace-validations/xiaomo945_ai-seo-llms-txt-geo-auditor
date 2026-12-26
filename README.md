@@ -1,0 +1,30 @@
+# AI SEO, llms.txt & GEO Auditor (UseAITools.me)
+
+[![Verified on UseAITools.me](https://api.useaitools.me/v1/badge/geo/useaitools.me.svg?theme=dark&style=pill)](https://useaitools.me/audit/)
+
+Audit your SaaS or AI product repository inside **Cursor, Windsurf, VS Code, or VSCodium** for ChatGPT, Perplexity, and Claude search visibility, generate an AI-ready `/llms.txt`, and grab your live **UseAITools.me Verified GEO SVG Badge** in one click.
+
+| Tier | What You Get | Price | Action |
+|---|---|---|---|
+| **Free IDE & Live Audit** | Unlimited local `llms.txt` / `robots.txt` / `JSON-LD @graph` scoring + 10/day live `api.useaitools.me` crawl checks + dynamic SVG badge | `$0` | Included |
+| **Fast-Track 48h Review + GEO Pack** | 48h directory approval + custom `/llms.txt` & `JSON-LD @graph` starter pack + current week leaderboard entry | `$49` one-time | [Submit Fast-Track](https://useaitools.me/submit/?tier=fast49) |
+| **Featured Launch Spotlight** | 30-day homepage spotlight + #1 category placement + newsletter feature + `/llms-full.txt` indexing | `$199 / 30d` | [Reserve Spotlight](https://useaitools.me/submit/?tier=featured199) |
+
+## What It Audits (Calibrated 100-Point Scale)
+1. **`/llms.txt` Readiness (30 pts)**: Checks single `# H1`, `> summary`, `## Section` headers, `>=3` HTTPS Markdown links, and descriptive link context.
+2. **`/llms-full.txt` Deep Context (20 pts)**: Verifies full markdown ingestion dossier and flags HTML Soft-404 responses.
+3. **`JSON-LD @graph` & Schema (25 pts)**: Checks `application/ld+json` with `@graph` binding `SoftwareApplication`, `Organization`, `Product`, or `Offer`.
+4. **SSR Pricing Clarity (15 pts)**: Flags empty SPA shells and opaque "Contact Sales" pages that hide pricing from LLM comparison engines.
+5. **`robots.txt` AI Crawler Directives (10 pts)**: Catches `Disallow: /` blocks and verifies explicit `Allow: /` rules for `GPTBot`, `OAI-SearchBot`, `PerplexityBot`, and `ClaudeBot`.
+
+## Built-In IDE Growth & Verification Tools
+- **Live `api.useaitools.me` Crawl Diagnostics**: Inspect your live public domain score (`0-100`, Grade `A-F`) directly inside the IDE.
+- **1-Click Dynamic SVG Badge Snippets**: Copy ready-to-paste `Markdown`, `HTML`, or `React/JSX` badges pointing to `https://api.useaitools.me/v1/badge/geo/<your-domain>.svg`.
+- **Starter `llms.txt` Generator**: Creates an AI-ready `llms.txt` in seconds.
+- **Weekly AI Launch Leaderboard**: Compete organically with transparent GEO scores at [https://useaitools.me/leaderboard/](https://useaitools.me/leaderboard/).
+
+## Quick Publish / Build
+```bash
+npm test
+npm run package
+```

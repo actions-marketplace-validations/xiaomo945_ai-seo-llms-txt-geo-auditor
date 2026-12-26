@@ -1,0 +1,90 @@
+{
+  "name": "ai-seo-llms-txt-geo-auditor",
+  "displayName": "AI SEO, llms.txt & GEO Auditor (UseAITools)",
+  "description": "Free IDE auditor for Cursor, Windsurf & VS Code: scores llms.txt, llms-full.txt, JSON-LD @graph, AI crawler robots.txt rules, and generates live UseAITools.me GEO verification badges.",
+  "version": "1.0.0",
+  "publisher": "flyinghippo",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaomo945/ai-seo-llms-txt-geo-auditor.git"
+  },
+  "homepage": "https://useaitools.me/audit/",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "llms.txt",
+    "llms-full.txt",
+    "geo",
+    "ai-seo",
+    "json-ld",
+    "schema-org",
+    "cursor",
+    "windsurf",
+    "perplexity",
+    "chatgpt-seo",
+    "robots-txt",
+    "seo-audit",
+    "ai-search",
+    "useaitools"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./src/extension.js",
+  "scripts": {
+    "test": "node --test tests/auditor.test.mjs",
+    "package": "node scripts/build-vsix.mjs"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ai-seo-llms-geo-auditor",
+          "title": "AI SEO & GEO Auditor",
+          "icon": "media/sidebar-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "ai-seo-llms-geo-auditor": [
+        {
+          "id": "aiSeoGeoAuditorView",
+          "name": "llms.txt, Schema & Live Badge"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "aiSeoGeoAuditor.scanWorkspace",
+        "title": "GEO Auditor: Scan Local Workspace (Free)"
+      },
+      {
+        "command": "aiSeoGeoAuditor.runLiveAudit",
+        "title": "GEO Auditor: Live AI Crawl Audit (api.useaitools.me)"
+      },
+      {
+        "command": "aiSeoGeoAuditor.copyBadgeSnippet",
+        "title": "GEO Auditor: Copy Verified GEO SVG Badge (HTML / MD / JSX)"
+      },
+      {
+        "command": "aiSeoGeoAuditor.generateLlmsStarter",
+        "title": "GEO Auditor: Generate Starter llms.txt (Free)"
+      },
+      {
+        "command": "aiSeoGeoAuditor.openSubmitFast49",
+        "title": "GEO Auditor: Fast-Track 48h Review & Custom GEO Pack ($49)"
+      },
+      {
+        "command": "aiSeoGeoAuditor.openLeaderboard",
+        "title": "GEO Auditor: Open Weekly AI Launch Leaderboard"
+      }
+    ]
+  }
+}
