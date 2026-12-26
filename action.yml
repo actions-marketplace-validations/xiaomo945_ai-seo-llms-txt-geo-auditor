@@ -1,0 +1,53 @@
+name: 'AI SEO, llms.txt & GEO Auditor'
+description: 'Audit llms.txt, llms-full.txt, JSON-LD @graph, SSR pricing & AI crawler robots.txt in CI/CD and generate a live UseAITools.me Verified GEO Badge.'
+author: 'UseAITools Studio'
+branding:
+  icon: 'globe'
+  color: 'green'
+inputs:
+  target-dir:
+    description: 'Directory to scan for llms.txt, robots.txt, and HTML/layout templates'
+    required: false
+    default: '.'
+  domain:
+    description: 'Optional public SaaS domain for badge generation and live api.useaitools.me audit'
+    required: false
+    default: ''
+  live-check:
+    description: 'Run optional live crawl audit via https://api.useaitools.me/v1/public/geo-quick-check (true/false)'
+    required: false
+    default: 'false'
+  min-score:
+    description: 'Minimum local GEO score (0-100) required to pass CI; set 0 for advisory summary only'
+    required: false
+    default: '0'
+  fail-on-critical:
+    description: 'Fail workflow if AI bots (GPTBot/PerplexityBot/ClaudeBot) are blocked or llms.txt is HTML Soft-404 (true/false)'
+    required: false
+    default: 'false'
+outputs:
+  score:
+    description: 'Computed local GEO score (0-100)'
+    value: ${{ steps.audit.outputs.score }}
+  grade:
+    description: 'Computed local GEO grade (A-F)'
+    value: ${{ steps.audit.outputs.grade }}
+  badge_url:
+    description: 'Dynamic UseAITools.me Verified GEO SVG Badge URL'
+    value: ${{ steps.audit.outputs.badge_url }}
+  findings_count:
+    description: 'Total number of GEO audit findings'
+    value: ${{ steps.audit.outputs.findings_count }}
+runs:
+  using: 'composite'
+  steps:
+    - id: audit
+      name: Run AI SEO, llms.txt & GEO Audit
+      shell: bash
+      env:
+        INPUT_TARGET_DIR: ${{ inputs.target-dir }}
+        INPUT_DOMAIN: ${{ inputs.domain }}
+        INPUT_LIVE_CHECK: ${{ inputs.live-check }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+        INPUT_FAIL_ON_CRITICAL: ${{ inputs.fail-on-critical }}
+      run: node "${{ github.action_path }}/src/action.js"

@@ -23,6 +23,25 @@ Audit your SaaS or AI product repository inside **Cursor, Windsurf, VS Code, or 
 - **Starter `llms.txt` Generator**: Creates an AI-ready `llms.txt` in seconds.
 - **Weekly AI Launch Leaderboard**: Compete organically with transparent GEO scores at [https://useaitools.me/leaderboard/](https://useaitools.me/leaderboard/).
 
+## GitHub Action (CI/CD Zero-Config Audit)
+Add automated `llms.txt`, `JSON-LD @graph`, and AI crawler checks to every pull request:
+
+```yaml
+name: GEO & llms.txt Audit
+on: [push, pull_request]
+jobs:
+  geo-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xiaomo945/ai-seo-llms-txt-geo-auditor@v1
+        with:
+          target-dir: '.'
+          domain: 'yourproduct.com'
+          live-check: 'false'
+          min-score: '0'
+```
+
 ## Quick Publish / Build
 ```bash
 npm test

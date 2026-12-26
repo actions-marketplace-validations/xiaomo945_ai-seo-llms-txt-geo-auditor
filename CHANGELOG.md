@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 - 2026-12-26
+- Added root-level `action.yml` + `src/action.js` (`uses: xiaomo945/ai-seo-llms-txt-geo-auditor@v1`) for GitHub Actions CI/CD GEO auditing with Job Summary badge & Fast-Track links.
+- Switched `activationEvents` from `onStartupFinished` to lazy command/view/workspaceContains triggers for faster IDE startup.
+
 ## 1.0.0 - 2026-12-26
 - Initial release of AI SEO, llms.txt & GEO Auditor for Cursor, Windsurf, VS Code, and VSCodium.
 - Added unlimited local workspace scoring (30/20/25/15/10 scale) for `llms.txt`, `llms-full.txt`, `JSON-LD @graph`, SSR pricing visibility, and `robots.txt` AI crawlers.

@@ -3,6 +3,9 @@ import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import auditor from '../src/auditor.js';
+import actionMod from '../src/action.js';
+
+const { ACTION_FAST49_URL, runAction } = actionMod;
 
 const {
   SUBMIT_FAST49_URL,
@@ -113,7 +116,37 @@ test('runLiveApiGeoAudit and fetchBadgeEmbedSnippets integrate api.useaitools.me
   );
 });
 
-test('strict Track A compliance across package and source files', () => {
+test('GitHub Action runner writes Job Summary, outputs, badge URL, and Track A fast49 CTA', async () => {
+  fs.mkdirSync('E:\\Temp', { recursive: true });
+  const tmpDir = fs.mkdtempSync('E:\\Temp\\geo-action-');
+  try {
+    fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'acme', homepage: 'https://acme.ai' }));
+    fs.writeFileSync(path.join(tmpDir, 'robots.txt'), 'User-agent: GPTBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n');
+    const summaryPath = path.join(tmpDir, 'summary.md');
+    const outputPath = path.join(tmpDir, 'output.txt');
+
+    const res = await runAction({
+      targetDir: tmpDir,
+      minScore: 0,
+      stepSummaryPath: summaryPath,
+      githubOutputPath: outputPath,
+    });
+
+    assert.equal(res.ok, true);
+    assert.equal(res.domain, 'acme.ai');
+    const summary = fs.readFileSync(summaryPath, 'utf8');
+    const outputs = fs.readFileSync(outputPath, 'utf8');
+    assert.match(summary, /https:\/\/api\.useaitools\.me\/v1\/badge\/geo\/acme\.ai\.svg/);
+    assert.match(summary, /https:\/\/useaitools\.me\/submit\/\?tier=fast49&utm_source=github_action/);
+    assert.match(outputs, /score=\d+/);
+    assert.match(outputs, /badge_url=https:\/\/api\.useaitools\.me\/v1\/badge\/geo\/acme\.ai\.svg/);
+    assert.equal(ACTION_FAST49_URL, 'https://useaitools.me/submit/?tier=fast49&utm_source=github_action&utm_medium=ci_summary&utm_campaign=geo_auditor');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('strict Track A compliance across package, action.yml, and source files', () => {
   const root = path.resolve(import.meta.dirname, '..');
   const banned = [
     new RegExp(['tryouraitools', 'com'].join('\\.'), 'i'),
@@ -125,7 +158,16 @@ test('strict Track A compliance across package and source files', () => {
     /\u2014/,
   ];
 
-  const files = ['package.json', 'README.md', 'CHANGELOG.md', 'src/auditor.js', 'src/extension.js', 'tests/auditor.test.mjs'];
+  const files = [
+    'package.json',
+    'action.yml',
+    'README.md',
+    'CHANGELOG.md',
+    'src/auditor.js',
+    'src/extension.js',
+    'src/action.js',
+    'tests/auditor.test.mjs',
+  ];
   for (const rel of files) {
     const content = fs.readFileSync(path.join(root, rel), 'utf8');
     for (const rx of banned) {
