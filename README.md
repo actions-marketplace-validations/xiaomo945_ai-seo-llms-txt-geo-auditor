@@ -1,5 +1,9 @@
 # AI SEO, llms.txt & GEO Auditor (UseAITools.me)
 
+- **Install on VS Code Marketplace**: [marketplace.visualstudio.com/items?itemName=flyinghippo.ai-seo-llms-txt-geo-auditor](https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-seo-llms-txt-geo-auditor)
+- **Install on Open VSX (Cursor / Windsurf / VSCodium)**: [open-vsx.org/extension/flyinghippo/ai-seo-llms-txt-geo-auditor](https://open-vsx.org/extension/flyinghippo/ai-seo-llms-txt-geo-auditor)
+- **GitHub Marketplace Action**: [github.com/marketplace/actions/ai-seo-llms-txt-geo-auditor](https://github.com/marketplace/actions/ai-seo-llms-txt-geo-auditor)
+
 [![Verified on UseAITools.me](https://api.useaitools.me/v1/badge/geo/useaitools.me.svg?theme=dark&style=pill)](https://useaitools.me/audit/)
 
 Audit your SaaS or AI product repository inside **Cursor, Windsurf, VS Code, or VSCodium** for ChatGPT, Perplexity, and Claude search visibility, generate an AI-ready `/llms.txt`, and grab your live **UseAITools.me Verified GEO SVG Badge** in one click.
