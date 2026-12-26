@@ -1,5 +1,5 @@
 name: 'AI SEO, llms.txt & GEO Auditor'
-description: 'Audit llms.txt, llms-full.txt, JSON-LD @graph, SSR pricing & AI crawler robots.txt in CI/CD and generate a live UseAITools.me Verified GEO Badge.'
+description: 'Audit llms.txt, JSON-LD @graph, SSR pricing & AI crawler robots.txt in CI with live GEO badges.'
 author: 'UseAITools Studio'
 branding:
   icon: 'globe'
