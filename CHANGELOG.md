@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3 - 2026-12-26
+- Synced rebased `a93d7b9` 2027 Q1 AI Startup GEO Readiness Benchmark links with `1.0.2` silent workspace auto-activation & UTM upgrades for Open VSX + VS Marketplace parity.
+
 ## 1.0.2 - 2026-12-26
 - Added lazy workspace auto-activation on `package.json`, `index.html`, `next.config.*`, and `astro.config.*` so repos missing `llms.txt` get immediate status bar GEO readiness scoring with zero popups.
 - Added Open VSX README UTM attribution on Track A `$49` Fast-Track and `$199` Featured Launch CTAs.
