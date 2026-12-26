@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://xiaomo945.github.io/ai-seo-llms-txt-geo-auditor/sitemap.xml
