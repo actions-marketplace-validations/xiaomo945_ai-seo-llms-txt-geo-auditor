@@ -2,7 +2,7 @@
   "name": "ai-seo-llms-txt-geo-auditor",
   "displayName": "AI SEO, llms.txt & GEO Auditor (UseAITools)",
   "description": "Free IDE auditor for Cursor, Windsurf & VS Code: scores llms.txt, llms-full.txt, JSON-LD @graph, AI crawler robots.txt rules, and generates live UseAITools.me GEO verification badges.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publisher": "flyinghippo",
   "license": "MIT",
   "repository": {
@@ -43,7 +43,11 @@
     "onCommand:aiSeoGeoAuditor.openLeaderboard",
     "onView:aiSeoGeoAuditorView",
     "workspaceContains:**/llms.txt",
-    "workspaceContains:**/robots.txt"
+    "workspaceContains:**/robots.txt",
+    "workspaceContains:**/package.json",
+    "workspaceContains:**/index.html",
+    "workspaceContains:**/next.config.*",
+    "workspaceContains:**/astro.config.*"
   ],
   "main": "./src/extension.js",
   "scripts": {
