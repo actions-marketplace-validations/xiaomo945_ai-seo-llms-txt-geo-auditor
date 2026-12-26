@@ -1,3 +1,5 @@
+[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)
+
 # AI SEO, llms.txt & GEO Auditor (UseAITools.me)
 
 - **Install on VS Code Marketplace**: [marketplace.visualstudio.com/items?itemName=flyinghippo.ai-seo-llms-txt-geo-auditor](https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-seo-llms-txt-geo-auditor)
