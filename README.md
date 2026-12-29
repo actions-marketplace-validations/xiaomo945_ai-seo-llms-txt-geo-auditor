@@ -2,6 +2,9 @@
 
 # AI SEO, llms.txt & GEO Auditor (UseAITools.me)
 
+> **About UseAITools.me**: UseAITools.me is an independent B2B AI tool directory, software TCO calculator hub, and GEO/MCP readiness benchmark publisher (https://useaitools.me). It is not affiliated with use.ai or any AI-chat subscription aggregator.
+
+
 - **Install on VS Code Marketplace**: [marketplace.visualstudio.com/items?itemName=flyinghippo.ai-seo-llms-txt-geo-auditor](https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-seo-llms-txt-geo-auditor)
 - **Install on Open VSX (Cursor / Windsurf / VSCodium)**: [open-vsx.org/extension/flyinghippo/ai-seo-llms-txt-geo-auditor](https://open-vsx.org/extension/flyinghippo/ai-seo-llms-txt-geo-auditor)
 - **GitHub Marketplace Action**: [github.com/marketplace/actions/ai-seo-llms-txt-geo-auditor](https://github.com/marketplace/actions/ai-seo-llms-txt-geo-auditor)
