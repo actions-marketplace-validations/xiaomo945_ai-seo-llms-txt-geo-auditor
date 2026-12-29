@@ -60,3 +60,7 @@ npm run package
 ## 2027 Q1 AI Startup GEO Readiness Benchmark (n=200 Deduplicated AI SaaS)
 - **Full Interactive Report (UseAITools.me)**: [https://useaitools.me/blog/2027-q1-ai-startup-geo-readiness-benchmark/](https://useaitools.me/blog/2027-q1-ai-startup-geo-readiness-benchmark/?utm_source=github&utm_medium=readme&utm_campaign=reportA_geo200)
 - **Open Benchmark Markdown & SVG (GitHub Gist)**: [https://gist.github.com/xiaomo945/fc38f9e5af5e8e0d3aafe925c2c9c8ce](https://gist.github.com/xiaomo945/fc38f9e5af5e8e0d3aafe925c2c9c8ce)
+
+### Empirical Research: 2027 B2B AI SaaS Developer Docs Platform, OpenAPI & llms.txt Audit (#35)
+- **Full Empirical Report**: [2027 B2B AI SaaS Dev Docs Platform, OpenAPI & llms.txt Audit](https://useaitools.me/blog/b2b-ai-saas-dev-docs-platform-openapi-llms-audit-2027/) (Mintlify leads at 47 domains vs Docusaurus/Fumadocs/Starlight/ReadMe/Fern/GitBook combined at 27; `docs.*/llms.txt` adoption reaches 72.8% vs 17.5% for public OpenAPI specs)
+- **MIT Companion Dataset & Gist**: [GitHub Gist Raw Benchmark Summary](https://gist.github.com/xiaomo945/71932da136d9b39e2a19b0b2db9b9549)
